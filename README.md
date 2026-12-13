@@ -15,6 +15,22 @@ The best configuration in this sweep generated **41.93 ± 0.29 tokens/s** in lla
 
 The most useful finding was how to use the extra VRAM. Moving the 32 GB card from slot 1 to slot 8 put both GPUs on NUMA node 1. With the old settings and CPU binding held on node 0, generation stayed near 24 tokens/s. The larger gains came during subsequent tuning of loading mode, CPU affinity, thread count, expert placement and GPU split.
 
+## Physical GPU installation
+
+![Overhead view of the Dell R740 with two V100s and the vacant right-hand riser](R740_2.JPG)
+
+The rear of the server is at the top of both photos. Both installed GPUs share NUMA node 1.
+
+| Position | Riser | PCIe slot | Card | VRAM |
+|---|---:|---:|---|---:|
+| Left, black and gold shroud | 3 | 8 | NVIDIA Tesla V100 (PG500-216) | 32 GB |
+| Centre, black backplate | 2 | 4 | NVIDIA Tesla V100 (V100-PCIE-16GB) | 16 GB |
+| Right | 1 | 1 | Vacant during these benchmarks | — |
+
+![Closer view of the slot 8 and slot 4 cards, risers and auxiliary power leads](R740_1.JPG)
+
+The unused power connector is visible on the right. Any third GPU in slot 1 will be tested separately.
+
 ## Machine and placement
 
 - Two Xeon Gold 6252 CPUs, 384 GB DDR4 running at 2400 MT/s, Debian 13, ZFS root
