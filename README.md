@@ -186,3 +186,31 @@ done
 For a targeted revert, verify the pre-change copy, restore its models.ini and move only 30-gpu-optimization.conf outside the drop-in directory. Verify the unit with systemd-analyze verify, reload systemd and restart llama-router during a maintenance window. This restores the earlier software settings while leaving physical card placement unchanged.
 
 The two-card configuration is the baseline for a separate slot 1 experiment. Record device order, topology, power, prompt throughput and generation speed again before drawing conclusions about a third GPU.
+
+
+## Qwen4-35B-A3B
+
+15 December 2026 · llama.cpp b13342 · Q4_K_M
+
+Ratios list the larger GPU first. All rates are in tokens/s.
+
+| Split | Prompt 512 | Prompt 2,048 | Generate 128 |
+|---|---:|---:|---:|
+| 2:1 | 2,210.64 ± 18.96 | 2,937.14 ± 3.10 | 84.66 ± 0.04 |
+| 3:1 | 2,197.48 ± 22.86 | 2,745.66 ± 8.05 | 84.70 ± 0.11 |
+| 4:1 | 1,896.66 ± 24.39 | 2,522.68 ± 2.92 | 81.09 ± 0.13 |
+
+The 2:1 split processed the 2,048-token prompt 7% faster than 3:1 with nearly identical generation speed.
+
+### Long-context retrieval
+
+I placed verification codes throughout repetitive text and asked the model to return them in order. Each row represents one standalone server request. The server reported prompt and generation rates separately. Elapsed time includes both phases.
+
+| Configured context | Prompt tokens | Codes in order | Prompt tokens/s | Generated tokens/s | Elapsed |
+|---:|---:|---:|---:|---:|---:|
+| 65,536 | 60,080 | 3/3 | 2,355.26 | 65.15 | 26.46 s |
+| 131,072 | 120,107 | 5/5 | 1,790.81 | 58.24 | 69.08 s |
+| 262,144 | 240,168 | 9/9 | 1,206.49 | 46.99 | 204.03 s |
+| 524,288 | 480,292 | 17/17 | 729.82 | 34.31 | 669.82 s |
+
+The longest request spent 658 seconds processing the prompt and 11.45 seconds generating 394 tokens. The retrieval test measures recall in repetitive text. Document analysis and multi-step reasoning may give different results.
